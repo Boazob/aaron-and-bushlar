@@ -25,13 +25,24 @@
   Ready.then(() => {
     /* ---- the guest ---- */
     let who = 'You';
-    const gcv = $('gname1'), plan = W => { // break the name into lines so that it is as big as it can be
-      const wide = W >= 900, mw = Math.min(W - 40, 1000), maxH = wide ? 330 : 300, ws = who.split(' '); let best = null;
-      for (let m = 0; m < 1 << Math.min(ws.length - 1, 6); m++) { const L = [[]]; ws.forEach((x, i) => { L[L.length - 1].push(x); if (m >> i & 1) L.push([]); }); const t = L.filter(l => l.length).map(l => l.join(' ')), z = Math.min(wide ? 260 : 210, ...t.map(x => mw / (Beads.measure(x).w + .03)), maxH / (t.length * .95)); if (!best || z > best.z * 1.02) best = { z, t }; } return best; };
+    const gcv = $('gname1'), plan = (W, wide = W >= 900, mw = Math.min(W - 40, 1000), maxH = wide ? 330 : 300, cap = wide ? 260 : 210) => { // break the name into lines so that it is as big as it can be
+      const ws = who.split(' '); let best = null;
+      for (let m = 0; m < 1 << Math.min(ws.length - 1, 6); m++) { const L = [[]]; ws.forEach((x, i) => { L[L.length - 1].push(x); if (m >> i & 1) L.push([]); }); const t = L.filter(l => l.length).map(l => l.join(' ')), z = Math.min(cap, ...t.map(x => mw / (Beads.measure(x).w + .03)), maxH / (t.length * .95)); if (!best || z > best.z * 1.02) best = { z, t }; } return best; };
     const gl = strung(gcv, ['ivory', 'ivory', 'navy', 'gold', 'mint', 'navy'], (W, H) => { const { z, t } = plan(W), step = Math.max(3.2, Math.min(6, z / 30)), pts = [], x0 = W >= 1124 ? (W - 1080) / 2 : 20; t.forEach((l, i) => { const w = Beads.measure(l).w * z, off = t.length > 1 && i % 2 ? Math.min(W - 24 - w, x0 + 34) : x0; for (const p of Beads.word(l, z, step, 4)) pts.push([Math.max(6, off) + p[0], 26 + w * .07 + z * .78 + i * z * .95 + p[1], p[2]]); }); return { pts, r: step * .49 }; });
     const tall = () => { const { z, t } = plan(gcv.clientWidth), w = Math.max(...t.map(l => Beads.measure(l).w * z)); gcv.style.height = Math.ceil(26 + w * .07 + z * .78 + (t.length - 1) * z * .95 + z * .34) + 'px'; };
     tall(); once(gcv, gl.show); jobs.push(() => { tall(); gl.redo(); });
+    // the same name again under the reply form, where a guest without a link of their own can watch it being strung
+    const mcv = $('mine'), small = W => plan(W, false, W - 16, 170, 92), ml = strung(mcv, ['navy', 'navy', 'rust', 'navy', 'gold', 'navy'], W => { const { z, t } = small(W), step = Math.max(2.6, Math.min(4.6, z / 26)), pts = []; t.forEach((l, i) => { const w = Beads.measure(l).w * z; for (const p of Beads.word(l, z, step, 4)) pts.push([6 + p[0], 10 + w * .07 + z * .78 + i * z * .95 + p[1], p[2]]); }); return { pts, r: step * .49 }; });
+    const low = () => { const { z, t } = small(mcv.clientWidth), w = Math.max(...t.map(l => Beads.measure(l).w * z)); mcv.style.height = Math.ceil(10 + w * .07 + z * .78 + (t.length - 1) * z * .95 + z * .34) + 'px'; };
+    jobs.push(() => { if (!mcv.hidden && mcv.clientWidth) { low(); ml.redo(); } });
+    let own = null, pause; const typed = () => { clearTimeout(pause); if (own) return; const n = $('who').value.trim().replace(/\s+/g, ' ') || 'You'; if (n === who) return;
+      const root = document.documentElement, y = $('form').getBoundingClientRect().top; root.style.overflowAnchor = 'none'; // the name further up may change height, so hold the form still
+      who = n; $('gn').textContent = $('cg').textContent = n; tall(); gl.redo(true); scrollBy({ top: $('form').getBoundingClientRect().top - y, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(() => { root.style.overflowAnchor = ''; }));
+      mcv.hidden = n === 'You'; if (!mcv.hidden && mcv.clientWidth) { low(); ml.show(); ml.redo(true); } };
+    $('who').addEventListener('input', () => { clearTimeout(pause); pause = setTimeout(typed, 700); }); $('who').addEventListener('change', () => { clearTimeout(pause); pause = setTimeout(typed, 400); }); // a beat later, so the tap that left the box still lands where it was aimed
+    $('form').addEventListener('submit', typed, true);
     Guest.tool(C.page, g => {
+      own = g; if (g) { clearTimeout(pause); mcv.hidden = true; }
       const n = g ? g.name : 'You'; $('gn').textContent = $('cg').textContent = n; $('ga').textContent = g ? `It admits ${Guest.words(g.admits)}` : 'Each guest gets their own name here'; $('ca').textContent = g ? `Admits ${Guest.words(g.admits)}. Bring this card with you` : 'Bring this card with you'; if (g) $('who').value = g.name;
       if (n !== who) { who = n; tall(); gl.redo(true); }
       const f = $('heads'); f.querySelectorAll('label').forEach(x => x.remove()); for (let i = 1; i <= Math.min(g ? g.admits : 4, 10); i++) { const l = document.createElement('label'); l.innerHTML = `<input type="radio" name="c" value="${i}"${i === 1 ? ' checked' : ''}><span>${i}</span>`; f.append(l); }
