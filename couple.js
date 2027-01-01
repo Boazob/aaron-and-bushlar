@@ -9,6 +9,9 @@ const COUPLE = {
   timezone: 'Africa/Kampala', utcOffset: 3,
   venue: 'Entebbe, Uganda (venue to be confirmed)',
   whatsapp: '',                   // the couple's number in full, such as 2567XXXXXXXX. Empty lets the guest choose
+  // the Google Form that feeds the hosts' private list. Leave form empty and replies go by WhatsApp only.
+  // yes and no must match the form's own options, letter for letter
+  replies: { form: 'https://docs.google.com/forms/d/e/1FAIpQLSfjQpVnYC3txy6MAfb1iBmFUJmB-BZ7PXB5N1c9QsZV2UALyg', name: 'entry.369323189', coming: 'entry.1125509260', count: 'entry.1902192914', song: 'entry.1380418301', yes: 'Yes', no: 'No' },
   // 6.58 pm is when the sun sets over Entebbe on 14 August
   day: [
     [15, 'Come and find a seat', 'There will be cold drinks and, we hope, a breeze.'],
