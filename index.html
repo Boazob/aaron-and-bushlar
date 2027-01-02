@@ -49,8 +49,7 @@
 <section id="waltz"><h2>Wind it up</h2><p id="how">Turn the key and they’ll dance. Drag to look around.</p><div id="box"><img src="art/waltz.webp" alt="A music box with Aaron and Bushlar waltzing in front of a mirror" width="900" height="1000" loading="lazy"></div><button class="btn" id="wind">Turn the key</button></section>
 </main>
 <footer><p>This is a draft. The date, times and place are assumed until Aaron and Bushlar confirm them.</p>
-<form id="maker" hidden><p>For the hosts: put a guest’s name on the doors and the place card</p><label for="gname">Guest<input id="gname" type="text" maxlength="60" autocomplete="off"></label><label for="gnum">Admits<input id="gnum" type="number" min="1" max="20" value="2" inputmode="numeric"></label><button class="btn">Make the link</button></form><div id="made" hidden><input id="link" readonly aria-label="Guest link"></div><p id="copied" role="status"></p><button id="again">Close the doors and start again</button>
-<p class="cr">Photographs: Kamilla Isalieva and @belov7043 on Unsplash</p></footer>
+<form id="maker" hidden><p>For the hosts: put a guest’s name on the doors and the place card</p><label for="gname">Guest<input id="gname" type="text" maxlength="60" autocomplete="off"></label><label for="gnum">Admits<input id="gnum" type="number" min="1" max="20" value="2" inputmode="numeric"></label><button class="btn">Make the link</button></form><div id="made" hidden><input id="link" readonly aria-label="Guest link"></div><p id="copied" role="status"></p><button id="again">Close the doors and start again</button></footer>
 <button id="snd" aria-label="Play the music" aria-pressed="false" hidden><span aria-hidden="true">♪</span></button>
 <audio id="harp" src="art/harp.mp3" loop preload="none"></audio>
 <script>document.getElementById("maker").hidden=!/[?&]hosts\b/.test(location.search)</script>
