@@ -7,9 +7,12 @@
   const once = (el, f, o) => { const q = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { q.disconnect(); f(); } }, o); q.observe(el); };
 
   /* ---- music ---- */
-  const harp = $('harp'), snd = $('snd'), show = () => { const on = !harp.paused; snd.classList.toggle('on', on); snd.setAttribute('aria-pressed', on); snd.setAttribute('aria-label', on ? 'Stop the music' : 'Play the music'); };
-  harp.volume = .5; harp.addEventListener('play', show); harp.addEventListener('pause', show); const play = () => { snd.hidden = false; harp.play().catch(() => {}); }; snd.onclick = () => harp.paused ? play() : harp.pause();
-  document.addEventListener('visibilitychange', () => { if (document.hidden && !harp.paused) { harp.pause(); harp.dataset.back = 1; } else if (!document.hidden && harp.dataset.back) { delete harp.dataset.back; harp.play().catch(() => {}); } });
+  const harp = $('harp'), snd = $('snd'); let want = false, held = false, fade = 0, box3d; // want: the guest likes the music on. held: the music box has the floor
+  const sync = () => { const on = want && !held && !document.hidden; snd.classList.toggle('on', on); snd.setAttribute('aria-pressed', on); snd.setAttribute('aria-label', on ? 'Stop the music' : 'Play the music'); clearInterval(fade);
+    if (on && harp.paused) { harp.volume = 0; harp.play().catch(() => {}); } if (!on && (document.hidden || harp.paused)) return harp.pause();
+    fade = setInterval(() => { const v = clamp(harp.volume + (on ? .03 : -.05), 0, .5); harp.volume = v; if (on ? v >= .5 : v <= 0) { clearInterval(fade); if (!on) harp.pause(); } }, 50); if (!on) setTimeout(() => { if (!want || held || document.hidden) harp.pause(); }, 650); }; // iPhones ignore volume, so the pause has to come on its own
+  const hold = v => { if (held !== v) { held = v; sync(); } }, play = () => { snd.hidden = false; want = true; sync(); };
+  snd.onclick = () => { if (want && !held) want = false; else { want = true; held = false; box3d && box3d.stop(); } sync(); }; document.addEventListener('visibilitychange', sync);
 
   /* ---- doors ---- */
   let timer; $('seal').onclick = () => { if (!body.classList.contains('shut')) return; play(); scrollTo(0, 0); body.classList.add('opening'); body.classList.remove('shut'); clearTimeout(timer); timer = setTimeout(() => { body.classList.remove('opening'); body.classList.add('in-room'); }, 4600); };
@@ -58,8 +61,9 @@
   { const box = $('box'), btn = $('wind'); let B, asked = false; btn.hidden = true;
     const load = () => { const s = make('script'); s.src = 'musicbox.min.js'; s.onload = async () => { try {
       const M = window.DANCERS ? Uint8Array.from(atob(DANCERS), c => c.charCodeAt(0)).buffer : 'art/dancers.bin';
-      B = window.__box = await MusicBox(box, { model: M, satin: 'art/satin-champagne.webp', font: 'Doulaise', names: `${C.one} & ${C.two}`, still, onPlay() { harp.pause(); btn.textContent = 'Turn it again'; } }); box.classList.add('on'); btn.hidden = false;
-      new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; B.show(v && !document.hidden); }, { rootMargin: '40px' }).observe(box); once(box, () => B.open(), { threshold: .55 }); document.addEventListener('visibilitychange', () => B.show(!document.hidden && box.getBoundingClientRect().top < innerHeight && box.getBoundingClientRect().bottom > 0));
+      B = box3d = window.__box = await MusicBox(box, { model: M, satin: 'art/satin-champagne.webp', font: 'Doulaise', names: `${C.one} & ${C.two}`, still, onPlay() { hold(true); btn.textContent = 'Turn it again'; } }); box.classList.add('on'); btn.hidden = false;
+      new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; B.show(v && !document.hidden); }).observe(box); once(box, () => B.open(), { threshold: .55 }); document.addEventListener('visibilitychange', () => B.show(!document.hidden && box.getBoundingClientRect().top < innerHeight && box.getBoundingClientRect().bottom > 0));
     } catch (e) { console.warn(e); box.querySelectorAll('canvas').forEach(c => c.remove()); $('how').textContent = 'May I have this dance?'; } }; s.onerror = () => { $('how').textContent = 'May I have this dance?'; }; document.body.append(s); };
+    new IntersectionObserver(e => { const x = e[e.length - 1]; if (x.intersectionRatio >= .5) hold(true); else if (!x.isIntersecting) hold(false); }, { threshold: [0, .5] }).observe(box);
     once(box, load, { rootMargin: '1400px' }); btn.onclick = () => B && B.wind(); }
 })();

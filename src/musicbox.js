@@ -106,6 +106,7 @@ window.MusicBox = async function (host, opt) {
   const api = {
     show(v) { live = v; Comb.hush(!v); if (v) { last = performance.now(); go(); } }, open() { want = 1; go(); },
     wind() { Comb.wake(); want = 1; for (let i = 0; i < 9; i++) Comb.click(i * .055, .05); keyT = keyA + 2.4; spring = Math.min(75, spring + 26); opt.onPlay && opt.onPlay(); go(); return spring; },
+    stop() { spring = 0; },
     get playing() { return rate > 0 || spring > 0; }, pose(o) { if ('open' in o) open = want = o.open; if ('rise' in o) { rise = o.rise; rv = 0; } if ('yaw' in o) yaw = tyaw = o.yaw; if ('angle' in o) angle = o.angle; draw(); }, state: () => ({ open, rise, spring, rate, beat, angle })
   }; return api;
 };
