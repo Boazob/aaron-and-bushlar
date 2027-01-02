@@ -20,7 +20,8 @@ else: panel(-W/2+.11,W/2-.11,-.10,H/2-.09); panel(-W/2+.11,W/2-.11,-H/2+.13,-.20
 # stile edge at the seam (right side) and skirting
 e=W/2-X; Z+=np.where(e<.022,-.006,0)+.006*np.sqrt(np.clip(1-((e-.034)/.010)**2,0,1)); gold=np.maximum(gold,(np.abs(e-.034)<.0085).astype(float))
 sk=Y+H/2; Z+=np.where(sk<.085,.008,0)
-g=gf(gold,.7)[...,None]; gr=noise(X.shape,(26,1.1),1); wood=(CO*.80)[None,None]*(1+.085*gr[...,None]); col=wood*(1-g)+GO*g
+g=gf(gold,.7)[...,None]; gr=noise(X.shape,(26,1.1),1); wood=lin('f1e4cd')[None,None]*(1+.008*gr[...,None]); col=wood*(1-g)+GO*g
+bpy.data.worlds['w'].node_tree.nodes['Background'].inputs[1].default_value=.95
 relief(W,H,n,Z,col,.34*(1-g[...,0])+.24*g[...,0]+.02*gr*(1-g[...,0]),g[...,0]*1.0)
-cam(max(W,H)); area((-.5,1.6,2.2),42,.7,to=(0,.3,0)); area((1.6,-.6,1.3),10,.8); area((W/2,.1,.9),7,.25,(1,.72,.42),to=(W/2-.1,0,0))
+cam(max(W,H)); area((-.5,1.6,2.2),34,.8,to=(0,.3,0)); area((1.6,-.6,1.3),10,.8); area((W/2,.1,.9),7,.25,(1,.72,.42),to=(W/2-.1,0,0))
 out(f'/home/claude/r/door-{sys.argv[1]}.png')

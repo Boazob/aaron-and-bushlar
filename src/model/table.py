@@ -4,7 +4,7 @@ for e in bpy.data.worlds['w'].node_tree.nodes:
     if e.type=='VALTORGB': e.color_ramp.elements[1].color=(.42,.27,.15,1); n=700
 # cloth: champagne satin, pressed flat with a few soft folds
 X,Y=xy(3.2,3.2,n); c=.012*noise(X.shape,60,2)+.010*np.sin((X*.9+Y*.35)*4+noise(X.shape,120,4)*.8)
-grid(X,Y,c-.03,mat('cloth',lin('dcc19a'),.42,0,Sheen_Weight=.3))
+grid(X,Y,c-.03,mat('cloth',lin('f1e5d0'),.42,0,Sheen_Weight=.3))
 def lathe(R,Zr,m,bump=None,N=420):
     a=np.linspace(0,2*np.pi,N+1); A,RR=np.meshgrid(a,R); ZZ=np.repeat(np.array(Zr)[:,None],N+1,1)
     if bump is not None: ZZ=ZZ+bump(RR,A)
@@ -35,4 +35,4 @@ flat(fork,.18,1.8,-1.34,0); flat(knife,.18,1.8,1.34,0)
 cw,chh=.98,.66; X,Y=xy(cw,chh,500); d=np.minimum(cw/2-np.abs(X),chh/2-np.abs(Y)); g=(d<.007)|(np.abs(d-.040)<.0028); gg=gf(g.astype(float),.6)[...,None]; col=lin('3a2016')*(1-gg)+GO*gg
 Z=.232+.0*X+.004*np.clip(d/.01,0,1); grid(X,Y,Z,mat('card',attr=True),col,np.stack([.62*(1-gg[...,0])+.25*gg[...,0],gg[...,0],0*X],-1))
 m=mat('edge',lin('2a150e'),.5); bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,.222)); o=bpy.context.object; o.scale=(cw,chh,.018); o.data.materials.append(m)
-cam(3.05); area((-2.4,2.6,2.6),150,.7); area((2.2,1.8,1.3),30,.25,(1,.7,.4)); area((0,-2.5,2.2),22,1.2); out('/home/claude/r/table.png')
+cam(3.05); area((-2.4,2.6,2.6),165,.9); area((2.2,1.8,1.3),30,.25,(1,.7,.4)); area((0,-2.5,2.2),22,1.2); out('/home/claude/r/table.png')

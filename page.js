@@ -17,7 +17,7 @@
   /* ---- doors ---- */
   let timer; $('seal').onclick = () => { if (!body.classList.contains('shut')) return; play(); scrollTo(0, 0); body.classList.add('opening'); body.classList.remove('shut'); clearTimeout(timer); timer = setTimeout(() => { body.classList.remove('opening'); body.classList.add('in-room'); }, 4600); };
   $('again').onclick = () => { scrollTo(0, 0); if (still) return; body.classList.remove('opening', 'in-room'); body.classList.add('shut'); $('seal').focus({ preventScroll: true }); };
-  if (!still) [[351, 278], [397, 247], [487, 235], [559, 250], [599, 278], [312, 463], [396, 452], [431, 490], [348, 502], [580, 486], [669, 468], [700, 502], [609, 522], [216, 552], [653, 592], [723, 597], [433, 1055], [512, 1050], [549, 1062]].forEach(([x, y]) => { const i = make('i'); i.style.cssText = `left:${x / 10}%;top:${y / 11.8}%;--d:${(.9 + Math.random() * 1.6).toFixed(2)}s;--e:-${(Math.random() * 3).toFixed(2)}s`; $('lamp').append(i); });
+  if (!still) [[115,385],[165,345],[222,330],[290,335],[340,350],[372,392],[140,565],[195,545],[250,560],[180,665],[628,690],[690,690],[470,765],[500,765],[390,815]].forEach(([x, y]) => { const i = make('i'); i.style.cssText = `left:${x / 10}%;top:${y / 10.6}%;--d:${(.9 + Math.random() * 1.6).toFixed(2)}s;--e:-${(Math.random() * 3).toFixed(2)}s`; $('lamp').append(i); });
 
   /* ---- the guest ---- */
   let own = null, pause; const fit = () => { const b = $('gn'); b.style.fontSize = ''; const box = $('card'), base = parseFloat(getComputedStyle(b).fontSize); let z = base; while (z > base * .42 && (b.scrollWidth > box.clientWidth - 6 || b.offsetHeight > box.clientHeight * .7)) { z *= .94; b.style.fontSize = z + 'px'; } };
